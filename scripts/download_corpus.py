@@ -1,9 +1,9 @@
-"""Download the Wikipedia articles used as the corpus into data/corpus/.
-
-Run from anywhere:  python3 scripts/download_corpus.py
-Text is from Wikipedia (CC BY-SA 4.0). Keep the attribution in the README.
-The corpus is already saved in data/corpus/, so you only need this to rebuild it.
-"""
+# """Download the Wikipedia articles used as the corpus into data/corpus/.
+#
+# Run from anywhere:  python3 scripts/download_corpus.py
+# Text is from Wikipedia (CC BY-SA 4.0). Keep the attribution in the README.
+# The corpus is already saved in data/corpus/, so you only need this to rebuild it.
+# """
 import json
 import re
 import time
@@ -67,3 +67,14 @@ for title in TITLES:
     path.write_text(text, encoding="utf-8")
     print(f"OK      {title}: {len(text.split()):>6} words -> {path.name}")
     time.sleep(1)
+
+
+
+
+
+
+
+
+
+
+
