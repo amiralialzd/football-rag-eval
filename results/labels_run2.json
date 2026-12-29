@@ -1,0 +1,17 @@
+[
+  {"id":1,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":2,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":3,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":4,"answerable":false,"supported": null,"correct":true,"refused": true},
+{"id":5,"answerable":false,"supported": null,"correct":true,"refused": true},
+{"id":6,"answerable":false,"supported": null,"correct":true,"refused": true},
+{"id":7,"answerable":true,"supported": false,"correct":false,"refused": true},
+{"id":8,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":9,"answerable":true,"supported": true,"correct":true,"refused": false},
+  {"id":10,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":11,"answerable":true,"supported": false,"correct":false,"refused": false},
+{"id":12,"answerable":true,"supported": true,"correct":true,"refused": false},
+  {"id":13,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":14,"answerable":true,"supported": true,"correct":true,"refused": false},
+{"id":15,"answerable":true,"supported": true,"correct":true,"refused": false}
+]

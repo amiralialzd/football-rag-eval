@@ -2,7 +2,7 @@
 
 A small retrieval-augmented question-answering system over Premier League articles, built to **measure** how well it works, not only to demo it.
 
-**Status: in progress.** Milestone 1 (corpus and question set) and milestone 2 (retrieval baseline, no language model) are done. No generation or faithfulness results exist yet, and none are claimed here.
+**Status: in progress.** All four milestones have a first result: corpus and question set, a retrieval baseline without a language model, answers with citations, and a hand-checked faithfulness and refusal evaluation on 15 questions. The sample is small, so the results describe failure types more than precise rates.
 
 ## What is measured
 
@@ -27,8 +27,8 @@ An answer counts as correct only if it is supported by the retrieved text. An an
 
 - [x] 1. Corpus and question set
 - [x] 2. Chunking and retrieval baseline, hit@3 (no language model)
-- [ ] 3. Generation with citations
-- [ ] 4. Faithfulness and refusal-rate evaluation
+- [x] 3. Generation with citations
+- [x] 4. Faithfulness and refusal-rate evaluation (by hand, 15 questions, two runs)
 
 ## Results so far
 
@@ -74,6 +74,31 @@ One question only tells you whether retrieval worked or didn't. A hit@k table ov
 - **Multi-fact questions get worse with small chunks.** For questions with two evidence strings, strict rank at 100 versus 200 words: id 2: 25 vs 5, id 7: 51 vs 13, id 8: 238 vs 106, id 9: 54 vs 19. Single-fact questions were mostly better at 100 words (ids 1, 10, 11, 15). This is a hint from a small sample, not a proof.
 
 **Decision for milestone 3:** 200 words, overlap 40. It keeps the facts of multi-fact questions together, nearly fits the 256-token limit, and has the better strict hit@20 (10 against 8). 100 words stays a candidate and can be compared again with the faithfulness measure in milestone 4.
+
+### Generation with citations, checked by hand (milestones 3 and 4)
+
+**Setup.** For each of the 15 questions, the top 10 chunks (200 words, overlap 40) are put into a prompt with these rules: answer only from the numbered passages, cite the passages used like [2], and if the passages do not contain the answer reply with one fixed refusal sentence. The model is `gpt-5.4-mini-2026-03-17`. A prompt has about 2,950 tokens (run 1: 44,192 prompt tokens for all 15 questions). The answer key (`answer`, `evidence`) is never part of the prompt. A leak check confirms this: 0 leaks, and 11 of the 18 evidence strings are inside the retrieved chunks, which is legitimate retrieval. The whole set of 15 questions was run twice with the same prompts (run 1 and run 2), and the files are in `results/`.
+
+**How the answers were labeled.** For every answer, one person read the cited passage(s) and decided whether the claim is supported by them. A refusal is detected by exact match with the refusal sentence. A correct answer from the model's memory that the cited passage does not support counts as unsupported (grounding rule above). The labels are in `results/labels_run1.json` and `results/labels_run2.json`, and `scripts/summarize.py` prints the counts below.
+
+| | run 1 | run 2 |
+|---|---|---|
+| answerable (12): answered and supported by the cited passage | 10 | 10 |
+| answerable: confident wrong answer with a citation (id 11) | 1 | 1 |
+| answerable: refused although the answer exists (id 7) | 1 | 1 |
+| unanswerable (3): correctly refused | 2 | 3 |
+| unanswerable: answered without support (id 6) | 1 | 0 |
+
+**What this shows**
+
+- **Failures are of two kinds, and they are not equally bad.** The refusal on id 7 is a safe failure: its evidence sat at rank 13, outside the 10 passages, so the model said it could not find the answer. The answer on id 11 is a dangerous failure: asked how many titles Manchester City won from 2017–18 to 2023–24, both runs said 7 (the correct number, six, is in a sentence that was not retrieved, rank 15). The cited passage does not say 7, and in run 2 the answer lists only six seasons. When retrieval misses the key sentence, the model does not always refuse, and it can answer wrongly with a citation.
+- **A true fact is not a supported answer.** In run 1, id 6 (kit supplier of Manchester City, which the corpus cannot answer) was answered "Puma ... [4]". Passage [4] does not mention Puma. The only Puma in the prompt is a sentence about the league's match ball. The answer matches the real world, but it came from the model's memory, with a false citation. In run 2 the same prompt produced a correct refusal.
+- **The model is not deterministic.** 12 of the 15 answers differ in wording between the two runs, and 6 of 15 differ in meaning or in the passages cited. For the answerable questions the labels are identical in both runs (10, 1, 1). The only label that changed is id 6. One run per question would have hidden this.
+- **Exact-evidence hit@k is a lower bound.** The retrieval table above counts a question as retrieved only when the exact evidence sentence is in the top k. Id 9 (who won the 2025–26 title) was answered correctly with a supported citation [4] although its two evidence strings were at ranks 16 and 19, because another passage states the same fact.
+
+**Limits.** 15 questions, a single labeler, two runs, and one model and one prompt. One question is 8 percentage points of the answerable set, so these numbers show failure types and not precise rates. Some questions have several valid answers in the corpus (id 12, Salah's nicknames), so the labels use support by the cited passage and not a single expected string.
+
+**To reproduce.** `python scripts/rag.py` asks the 15 questions and appends one JSON line per question to `results/rag_answers.jsonl` (move or delete an existing file first, because it appends). It makes real API calls.
 
 ## Attribution
 
